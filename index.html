@@ -26,7 +26,8 @@ header h2{margin:0;font-size:32px;line-height:1.05;font-weight:800}
 header span{color:var(--mut);font-size:14px}
 header a{margin-left:auto;color:var(--acc);font-weight:600;font-size:14px}
 #frame{flex:1;position:relative;background:#f6f7f9}
-iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+#frame::before{content:'Cargando tablero…';position:absolute;inset:0;display:grid;place-content:center;color:var(--mut)}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}
 .empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--mut);padding:24px}
 #menu{display:none}
 @media(max-width:820px){
@@ -49,7 +50,7 @@ iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff
  <small>Los tableros se actualizan solos cuando alguien edita los Excel en OneDrive.</small>
 </aside>
 <main>
- <header><h2 id="title">Cargando…</h2><span id="sub"></span><a id="open" href="#" target="_blank" rel="noopener">Abrir en Excel</a></header>
+ <header><h2 id="title">Cargando…</h2><span id="sub"></span><a id="open" href="#" target="_blank" rel="noopener">Pantalla completa ↗</a></header>
  <div id="frame"></div>
 </main>
 <script src="tableros.js"></script>
@@ -63,7 +64,7 @@ function show(){
  for(const a of nav.children){if(a.hash==='#'+t.id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
  document.getElementById('title').textContent=t.nombre;
  document.getElementById('sub').textContent=t.detalle;
- const open=document.getElementById('open');open.href=t.abrir||'#';open.hidden=!t.abrir;
+ const open=document.getElementById('open');open.href=t.abrir||t.embed||'#';open.style.display=(t.abrir||t.embed)?'':'none';
  if(t.embed){const f=document.createElement('iframe');f.src=t.embed;f.title=t.nombre;f.loading='lazy';frame.replaceChildren(f)}
  else{const d=document.createElement('div');d.className='empty';d.textContent='Este tablero todavía no tiene su enlace de inserción.';frame.replaceChildren(d)}
  document.title=t.nombre+' · Dashboard Confiteca';

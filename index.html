@@ -24,7 +24,9 @@ main{display:flex;flex-direction:column;height:100%}
 header{padding:20px 28px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline}
 header h2{margin:0;font-size:32px;line-height:1.05;font-weight:800}
 header span{color:var(--mut);font-size:14px}
-header a{margin-left:auto;color:var(--acc);font-weight:600;font-size:14px}
+#upd{margin-left:auto}
+#ref{font:inherit;font-size:14px;font-weight:600;color:var(--acc);background:none;border:1px solid var(--line);border-radius:6px;padding:6px 12px;min-height:36px;cursor:pointer}
+header a{color:var(--acc);font-weight:600;font-size:14px}
 #frame{flex:1;position:relative;background:#f6f7f9}
 #frame::before{content:'Cargando tablero…';position:absolute;inset:0;display:grid;place-content:center;color:var(--mut)}
 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}
@@ -50,7 +52,7 @@ iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:tran
  <small>Los tableros se actualizan solos cuando alguien edita los Excel en OneDrive.</small>
 </aside>
 <main>
- <header><h2 id="title">Cargando…</h2><span id="sub"></span><a id="open" href="#" target="_blank" rel="noopener">Pantalla completa ↗</a></header>
+ <header><h2 id="title">Cargando…</h2><span id="sub"></span><span id="upd"></span><button id="ref" type="button">Actualizar</button><a id="open" href="#" target="_blank" rel="noopener">Pantalla completa ↗</a></header>
  <div id="frame"></div>
 </main>
 <script src="tableros.js"></script>
@@ -65,11 +67,17 @@ function show(){
  document.getElementById('title').textContent=t.nombre;
  document.getElementById('sub').textContent=t.detalle;
  const open=document.getElementById('open');open.href=t.abrir||t.embed||'#';open.style.display=(t.abrir||t.embed)?'':'none';
- if(t.embed){const f=document.createElement('iframe');f.src=t.embed;f.title=t.nombre;f.loading='lazy';frame.replaceChildren(f)}
+ if(t.embed){const f=document.createElement('iframe');f.src=t.embed+(t.embed.includes('?')?'&':'?')+'r='+Date.now();f.title=t.nombre;frame.replaceChildren(f);stamp()}
  else{const d=document.createElement('div');d.className='empty';d.textContent='Este tablero todavía no tiene su enlace de inserción.';frame.replaceChildren(d)}
  document.title=t.nombre+' · Dashboard Confiteca';
 }
-addEventListener('hashchange',show);show();
+function stamp(){last=Date.now();document.getElementById('upd').textContent='Actualizado '+new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})}
+let last=0;const EVERY=3*60*1000;
+addEventListener('hashchange',show);
+document.getElementById('ref').addEventListener('click',show);
+setInterval(()=>{if(!document.hidden&&Date.now()-last>=EVERY)show()},15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>=EVERY)show()});
+show();
 }
 </script>
 </body>
